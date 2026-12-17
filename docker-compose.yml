@@ -1,0 +1,120 @@
+# Local development stack.
+#   docker compose up -d mongo redis mailpit         -> infrastructure only (run the API with `npm run dev`)
+#   docker compose up -d --build                     -> everything, including API and worker
+#   docker compose --profile s3 up -d s3             -> optional S3-compatible storage (SeaweedFS)
+# Host ports are configurable and bound to 127.0.0.1, so the stack can coexist with services
+# already running locally and is never reachable from the network. Development only: MongoDB
+# and Redis run without authentication here; production uses managed, authenticated services.
+
+x-app: &app
+  build:
+    context: .
+    target: runtime
+  image: node-mongo-starter:local
+  env_file: .env
+  environment:
+    NODE_ENV: ${NODE_ENV:-development}
+    MONGODB_URI: mongodb://mongo:27017/${MONGO_DB_NAME:-node_mongo}?replicaSet=rs0
+    REDIS_URL: redis://redis:6379
+    MAIL_HOST: mailpit
+    MAIL_PORT: 1025
+    S3_ENDPOINT: ${S3_ENDPOINT_INTERNAL:-http://s3:8333}
+    # A dedicated worker service runs the queues; keep the API process HTTP-only.
+    RUN_WORKERS_IN_API: 'false'
+    LOG_PRETTY: 'false'
+  volumes:
+    - uploads:/app/storage
+  restart: unless-stopped
+
+services:
+  # Single-node replica set: multi-document transactions (orders, inventory, auth) require one.
+  mongo:
+    image: mongo:8.0
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+    ports:
+      - '127.0.0.1:${MONGO_HOST_PORT:-27018}:27017'
+    volumes:
+      - mongo-data:/data/db
+    # The health check also initiates the replica set on first start (idempotent).
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }"
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    ports:
+      - '127.0.0.1:${REDIS_HOST_PORT:-6381}:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '127.0.0.1:${MAILPIT_SMTP_PORT:-1026}:1025'
+      - '127.0.0.1:${MAILPIT_UI_PORT:-8026}:8025'
+
+  # S3-compatible object storage for local development (SeaweedFS, Apache-2.0).
+  # Credentials are fixed development values from scripts/docker/seaweedfs/s3.json.
+  s3:
+    image: chrislusf/seaweedfs:latest
+    profiles: ['s3']
+    command: ['server', '-dir=/data', '-s3', '-s3.port=8333', '-s3.config=/etc/seaweedfs/s3.json', '-ip.bind=0.0.0.0']
+    ports:
+      - '127.0.0.1:${S3_HOST_PORT:-8334}:8333'
+    volumes:
+      - s3-data:/data
+      - ./scripts/docker/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+
+  migrate:
+    <<: *app
+    command: ['sh', '-c', 'node scripts/migrate.js up && node scripts/seed.js']
+    restart: 'no'
+    healthcheck:
+      disable: true
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    command: ['node', 'src/server.js']
+    ports:
+      - '127.0.0.1:${API_HOST_PORT:-4100}:${PORT:-4000}'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    <<: *app
+    command: ['node', 'src/worker.js']
+    # The image HEALTHCHECK probes HTTP; the worker has no HTTP server. Liveness = process running;
+    # dependency health is visible through the API's /health/ready and the queue metrics.
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+volumes:
+  mongo-data:
+  redis-data:
+  s3-data:
+  uploads:

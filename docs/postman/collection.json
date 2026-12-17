@@ -1,0 +1,4189 @@
+{
+  "info": {
+    "name": "Node-Mongo Starter API",
+    "description": "Generated from the OpenAPI spec by `npm run docs:generate`. Run \"Log in\" first: tokens are stored automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4100"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "organizationId",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register a customer account in an organization",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Jane\",\n  \"lastName\": \"Doe\",\n  \"email\": \"admin@acme.test\",\n  \"password\": \"Password@123\",\n  \"organizationSlug\": \"acme\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Verify an email address with the emailed token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "verify-email"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"<token-from-email>\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Resend the verification email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/resend-verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "resend-verification"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@acme.test\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Log in and obtain access + refresh tokens",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "Optionally pick the organization to work in; defaults to your default or first organization.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@acme.test\",\n  \"password\": \"Password@123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.response.json().data?.tokens;",
+                  "if (t) { pm.collectionVariables.set('accessToken', t.accessToken); pm.collectionVariables.set('refreshToken', t.refreshToken); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rotate a refresh token and obtain a new token pair",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "Each refresh token can be used once. Re-using a rotated token revokes the whole session family.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.response.json().data?.tokens;",
+                  "if (t) { pm.collectionVariables.set('accessToken', t.accessToken); pm.collectionVariables.set('refreshToken', t.refreshToken); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log out the current session (or all sessions)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Request a password reset email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "forgot-password"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@acme.test\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reset password with the emailed token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "reset-password"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"<token-from-email>\",\n  \"password\": \"Password@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Change own password (revokes all sessions, returns new tokens)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/change-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "change-password"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Password@123\",\n  \"newPassword\": \"N3w!Password\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Current user profile, organizations, roles and permissions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Update own profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "List active sessions of the current user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "sessions"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Revoke one of your sessions",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/sessions/:sessionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "sessions",
+                ":sessionId"
+              ],
+              "variable": [
+                {
+                  "key": "sessionId",
+                  "value": "{{sessionId}}"
+                }
+              ],
+              "query": []
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Organizations",
+      "item": [
+        {
+          "name": "List organizations (all for super admins, own memberships otherwise)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organizations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "organizations"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Create an organization with its first administrator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organizations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "organizations"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "If the admin email belongs to an existing user, that user is added as Organization Admin.\n\n**Required permission:** `organizations:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example\",\n  \"slug\": \"string\"\n}"
+            }
+          }
+        },
+        {
+          "name": "The organization of the current request",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organizations/current",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "organizations",
+                "current"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `organizations:read`"
+          }
+        },
+        {
+          "name": "Update the current organization and its settings",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organizations/current",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "organizations",
+                "current"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `organizations:update`",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Member statistics of the current organization",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organizations/current/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "organizations",
+                "current",
+                "stats"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `organizations:read`"
+          }
+        },
+        {
+          "name": "Get an organization",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organizations/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "organizations",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Update any organization (platform)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organizations/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "organizations",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `organizations:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Activate, suspend or deactivate an organization (platform)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organizations/:id/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "organizations",
+                ":id",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `organizations:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List / search organization users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "Search matches first name, last name and email. Filter by role slug or id and by status.\n\n**Required permission:** `users:read`"
+          }
+        },
+        {
+          "name": "Create a user or add an existing account to the organization",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "Without a password the user receives an email to set one.\n\n**Required permission:** `users:create`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@acme.test\",\n  \"firstName\": \"Jane\",\n  \"lastName\": \"Doe\",\n  \"roleIds\": [\n    \"000000000000000000000000\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get a user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `users:read`"
+          }
+        },
+        {
+          "name": "Update user profile information",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `users:update`",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Remove a user from the organization",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `users:delete`"
+          }
+        },
+        {
+          "name": "Activate or deactivate the user's access to this organization",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/:id/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ":id",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `users:update`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Replace the roles of a user in this organization",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/:id/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ":id",
+                "roles"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `users:update`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roleIds\": [\n    \"000000000000000000000000\"\n  ]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "List system and custom roles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `roles:read`"
+          }
+        },
+        {
+          "name": "Create a custom role",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `roles:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example\",\n  \"slug\": \"string\",\n  \"permissions\": [\n    \"organizations:read\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get a role",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/roles/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `roles:read`"
+          }
+        },
+        {
+          "name": "Update a custom role (name, description, permissions)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/roles/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `roles:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"permissions\": [\n    \"organizations:read\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete a custom role",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/roles/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `roles:manage`"
+          }
+        },
+        {
+          "name": "Permission catalogue",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "permissions"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `roles:read`"
+          }
+        },
+        {
+          "name": "Permissions of the current user in the active organization",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/permissions/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "permissions",
+                "me"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Default system roles and their permissions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/permissions/system-roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "permissions",
+                "system-roles"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `roles:read`"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "List categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "parentId=root returns top-level categories; ancestorId returns every descendant of a category.\n\n**Required permission:** `categories:read`"
+          }
+        },
+        {
+          "name": "Create a category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `categories:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Category tree (nested)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories/tree",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                "tree"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `categories:read`"
+          }
+        },
+        {
+          "name": "Get a category",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `categories:read`"
+          }
+        },
+        {
+          "name": "Update or move a category",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "Changing parentId moves the category and its whole subtree.\n\n**Required permission:** `categories:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Delete an empty category",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `categories:manage`"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List / search / filter products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "`search` uses the full-text index (name, SKU, tags, brand, description) and sorts by relevance unless `sortBy` is given.\n\n**Required permission:** `products:read`"
+          }
+        },
+        {
+          "name": "Create a product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `products:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"SKU-001\",\n  \"name\": \"Example\",\n  \"price\": 19.99\n}"
+            }
+          }
+        },
+        {
+          "name": "Facet counts (categories, status, brands, tags, price ranges) for the given filters",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/facets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "facets"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `products:read`"
+          }
+        },
+        {
+          "name": "Bulk create products (partial success reported per item)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/bulk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "bulk"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `products:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"products\": [\n    {\n      \"sku\": \"SKU-001\",\n      \"name\": \"Example\",\n      \"price\": 19.99\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Bulk update products (price, status, tags...)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/bulk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "bulk"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `products:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"updates\": [\n    {\n      \"id\": \"000000000000000000000000\",\n      \"set\": {}\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Bulk soft-delete products",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/bulk-delete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "bulk-delete"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `products:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [\n    \"000000000000000000000000\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get a product with stock per warehouse",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `products:read`"
+          }
+        },
+        {
+          "name": "Update a product",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `products:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Delete (soft) a product",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `products:manage`"
+          }
+        },
+        {
+          "name": "Restore a deleted product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/:id/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                ":id",
+                "restore"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `products:manage`"
+          }
+        },
+        {
+          "name": "Upload product images",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/:id/images",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                ":id",
+                "images"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `products:manage`",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Remove a product image",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/:id/images/:imageId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                ":id",
+                "images",
+                ":imageId"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                },
+                {
+                  "key": "imageId",
+                  "value": "{{imageId}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `products:manage`"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Warehouses",
+      "item": [
+        {
+          "name": "List warehouses (optionally within a radius of a point)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/warehouses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "warehouses"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `warehouses:read`"
+          }
+        },
+        {
+          "name": "Create a warehouse",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/warehouses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "warehouses"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `warehouses:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"string\",\n  \"name\": \"Example\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Nearest warehouses to a point, with distance (km)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/warehouses/nearby",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "warehouses",
+                "nearby"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "lng",
+                  "value": "1"
+                },
+                {
+                  "key": "lat",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Pass productId to include live stock of that product in each warehouse.\n\n**Required permission:** `warehouses:read`"
+          }
+        },
+        {
+          "name": "Get a warehouse",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/warehouses/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "warehouses",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `warehouses:read`"
+          }
+        },
+        {
+          "name": "Update a warehouse (including status and location)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/warehouses/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "warehouses",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `warehouses:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Delete (soft) an empty warehouse",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/warehouses/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "warehouses",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `warehouses:manage`"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inventory",
+      "item": [
+        {
+          "name": "Stock levels per product and warehouse",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "search matches product name / SKU. lowStock=true returns items at or below their threshold.\n\n**Required permission:** `inventory:read`"
+          }
+        },
+        {
+          "name": "Stock movement history (ledger)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/movements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "movements"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `inventory:read`"
+          }
+        },
+        {
+          "name": "Add stock to a warehouse (creates the stock record if needed)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/stock-in",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "stock-in"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `inventory:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"000000000000000000000000\",\n  \"warehouseId\": \"000000000000000000000000\",\n  \"quantity\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Adjust on-hand stock (signed correction)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/adjust",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "adjust"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "Negative adjustments can never take available stock below zero.\n\n**Required permission:** `inventory:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"000000000000000000000000\",\n  \"warehouseId\": \"000000000000000000000000\",\n  \"change\": 1,\n  \"reason\": \"count_correction\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Transfer stock between warehouses (atomic)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/transfer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "transfer"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `inventory:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"000000000000000000000000\",\n  \"fromWarehouseId\": \"000000000000000000000000\",\n  \"toWarehouseId\": \"000000000000000000000000\",\n  \"quantity\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Reserve available stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/reserve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "reserve"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `inventory:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"000000000000000000000000\",\n  \"warehouseId\": \"000000000000000000000000\",\n  \"quantity\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Release reserved stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/release",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "release"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `inventory:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"000000000000000000000000\",\n  \"warehouseId\": \"000000000000000000000000\",\n  \"quantity\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Get a stock record",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `inventory:read`"
+          }
+        },
+        {
+          "name": "Update stock record settings (low-stock threshold)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `inventory:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lowStockThreshold\": 1\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "List orders (own orders for customers, all for staff)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `orders:read` or `orders:read_own`"
+          }
+        },
+        {
+          "name": "Place an order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "Requires an Idempotency-Key header: retrying with the same key returns the original order instead of creating a duplicate. Stock is reserved atomically; without warehouseId the highest-priority warehouse with enough stock is used.\n\n**Required permission:** `orders:create`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"000000000000000000000000\",\n      \"quantity\": 1\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get an order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `orders:read` or `orders:read_own`"
+          }
+        },
+        {
+          "name": "Order status history and stock movements",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/:id/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                ":id",
+                "history"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `orders:read` or `orders:read_own`"
+          }
+        },
+        {
+          "name": "Advance the order status (pending -> confirmed -> shipped -> delivered)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/:id/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                ":id",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "Shipping deducts the reserved stock.\n\n**Required permission:** `orders:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cancel an order (before shipping) and release its stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/:id/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                ":id",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `orders:manage` or `orders:create`",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Files",
+      "item": [
+        {
+          "name": "Upload a single file",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/files",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "files"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "Max 10 MB per file. Allowed types: image/png, image/jpeg, image/gif, image/webp, application/pdf, text/csv, text/plain, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.openxmlformats-officedocument.wordprocessingml.document. Content is verified against the declared type (magic bytes).\n\n**Required permission:** `files:upload`",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List files",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/files",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "files"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `files:read`"
+          }
+        },
+        {
+          "name": "Upload multiple files",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/files/batch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "files",
+                "batch"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "Max 10 MB per file. Allowed types: image/png, image/jpeg, image/gif, image/webp, application/pdf, text/csv, text/plain, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.openxmlformats-officedocument.wordprocessingml.document. Content is verified against the declared type (magic bytes). Up to 10 files per request.\n\n**Required permission:** `files:upload`",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get file metadata",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/files/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "files",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `files:read`"
+          }
+        },
+        {
+          "name": "Update file metadata",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/files/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "files",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `files:upload`",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Delete a file (own files, or any with files:delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/files/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "files",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `files:upload` or `files:delete`"
+          }
+        },
+        {
+          "name": "Download file content",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/files/:id/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "files",
+                ":id",
+                "download"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `files:read`"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "My in-app notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Number of unread notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/unread-count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "unread-count"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Bulk mark notifications as read / unread",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/mark-read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "mark-read"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "Omit ids to apply to all of your notifications.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Bulk delete my notifications",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/bulk-delete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "bulk-delete"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [\n    \"000000000000000000000000\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "My notification preferences per category",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "preferences"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Update my notification preferences",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "preferences"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "Security notifications (password reset, email verification) cannot be disabled.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferences\": [\n    {\n      \"category\": \"security\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Mark a notification as read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/:id/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                ":id",
+                "read"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Mark a notification as unread",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/:id/unread",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                ":id",
+                "unread"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Send a notification to users and/or every member of some roles",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/send",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "send"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `notifications:send`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"string\",\n  \"body\": \"string\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Notification delivery history (all channels) of the organization",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "history"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `notifications:manage`"
+          }
+        },
+        {
+          "name": "Notification templates (built-in + organization overrides)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/templates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "templates"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `notifications:manage`"
+          }
+        },
+        {
+          "name": "Override a template for this organization",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/templates/:key",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "templates",
+                ":key"
+              ],
+              "variable": [
+                {
+                  "key": "key",
+                  "value": "{{key}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "Use {{variable}} placeholders; see the template list for the variables each template receives.\n\n**Required permission:** `notifications:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"string\",\n  \"text\": \"string\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reset a template to the built-in default",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/templates/:key",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "templates",
+                ":key"
+              ],
+              "variable": [
+                {
+                  "key": "key",
+                  "value": "{{key}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `notifications:manage`"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit Logs",
+      "item": [
+        {
+          "name": "Search audit logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/audit-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "audit-logs"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `audit:read`"
+          }
+        },
+        {
+          "name": "Get an audit log entry",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/audit-logs/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "audit-logs",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `audit:read`"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "List subscribable events",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                "events"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `webhooks:manage`"
+          }
+        },
+        {
+          "name": "List webhook endpoints",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `webhooks:manage`"
+          }
+        },
+        {
+          "name": "Register a webhook endpoint",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "The response contains the signing secret. It is shown only once: store it to verify the X-Webhook-Signature header (t=<unix>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")>).\n\n**Required permission:** `webhooks:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://example.com/webhooks\",\n  \"events\": [\n    \"string\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get a delivery record (payload, response, error, timestamps)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/deliveries/:deliveryId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                "deliveries",
+                ":deliveryId"
+              ],
+              "variable": [
+                {
+                  "key": "deliveryId",
+                  "value": "{{deliveryId}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `webhooks:manage`"
+          }
+        },
+        {
+          "name": "Re-send a delivery",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/deliveries/:deliveryId/redeliver",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                "deliveries",
+                ":deliveryId",
+                "redeliver"
+              ],
+              "variable": [
+                {
+                  "key": "deliveryId",
+                  "value": "{{deliveryId}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `webhooks:manage`"
+          }
+        },
+        {
+          "name": "Get a webhook endpoint",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `webhooks:manage`"
+          }
+        },
+        {
+          "name": "Update a webhook endpoint (URL, events, enable/disable, retry limit)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `webhooks:manage`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"events\": [\n    \"string\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete a webhook endpoint",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `webhooks:manage`"
+          }
+        },
+        {
+          "name": "Rotate the signing secret (returned once)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/:id/rotate-secret",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                ":id",
+                "rotate-secret"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `webhooks:manage`"
+          }
+        },
+        {
+          "name": "Send a test event to the endpoint",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/:id/test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                ":id",
+                "test"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `webhooks:manage`"
+          }
+        },
+        {
+          "name": "Delivery history of an endpoint",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/:id/deliveries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                ":id",
+                "deliveries"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `webhooks:manage`"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Available reports, formats and columns",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Required permission:** `reports:read`"
+          }
+        },
+        {
+          "name": "Status of an asynchronous export",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/exports/:jobId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "exports",
+                ":jobId"
+              ],
+              "variable": [
+                {
+                  "key": "jobId",
+                  "value": "{{jobId}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Required permission:** `reports:read`"
+          }
+        },
+        {
+          "name": "Run a report: dashboard | sales | products | inventory | orders | organizations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/:type",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                ":type"
+              ],
+              "variable": [
+                {
+                  "key": "type",
+                  "value": "{{type}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "format=json returns data (orders is paginated); csv / xlsx download a file (capped at REPORT_MAX_EXPORT_ROWS rows). Date range defaults to the last 30 days (max 2 years). organizations is a cross-tenant report for super admins.\n\n**Required permission:** `reports:read`"
+          }
+        },
+        {
+          "name": "Generate a report export in the background",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/:type/exports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                ":type",
+                "exports"
+              ],
+              "variable": [
+                {
+                  "key": "type",
+                  "value": "{{type}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "The file is stored in Files and an in-app notification is sent when ready.\n\n**Required permission:** `reports:read`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"format\": \"csv\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Background job counts per queue",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/queues",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "queues"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Super admin only.**"
+          }
+        },
+        {
+          "name": "Recent jobs of a queue by state",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/queues/:name/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "queues",
+                ":name",
+                "jobs"
+              ],
+              "variable": [
+                {
+                  "key": "name",
+                  "value": "{{name}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Super admin only.**"
+          }
+        },
+        {
+          "name": "Retry a failed job",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/queues/:name/jobs/:jobId/retry",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "queues",
+                ":name",
+                "jobs",
+                ":jobId",
+                "retry"
+              ],
+              "variable": [
+                {
+                  "key": "name",
+                  "value": "{{name}}"
+                },
+                {
+                  "key": "jobId",
+                  "value": "{{jobId}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Super admin only.**"
+          }
+        },
+        {
+          "name": "All users across organizations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "**Super admin only.**"
+          }
+        },
+        {
+          "name": "Activate / deactivate a user platform-wide (revokes sessions when deactivated)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users/:id/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users",
+                ":id",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Super admin only.**",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Grant or revoke super admin",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users/:id/super-admin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users",
+                ":id",
+                "super-admin"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Super admin only.**",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isSuperAdmin\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Soft-delete a user platform-wide",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Organization-Id",
+                "value": "{{organizationId}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ],
+              "query": []
+            },
+            "description": "**Super admin only.**"
+          }
+        }
+      ]
+    }
+  ]
+}
