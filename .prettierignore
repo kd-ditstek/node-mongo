@@ -1,0 +1,7 @@
+node_modules
+coverage
+storage
+package-lock.json
+docs/openapi.json
+docs/postman
+*.md
