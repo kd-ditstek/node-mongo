@@ -108,7 +108,7 @@ jobs:
           git diff --exit-code -- docs/openapi.json docs/postman/collection.json || (echo "::error::Run 'npm run docs:generate' and commit the result" && exit 1)
       - uses: docker/setup-buildx-action@v3
       - name: Build Docker image (not pushed)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: runtime
