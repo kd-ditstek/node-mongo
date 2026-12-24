@@ -35,7 +35,7 @@
   "author": "DITSTEK",
   "license": "UNLICENSED",
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1192.0",
+    "@aws-sdk/client-s3": "^3.1194.0",
     "argon2": "^0.45.3",
     "bullmq": "^6.7.15",
     "cors": "^2.8.6",
